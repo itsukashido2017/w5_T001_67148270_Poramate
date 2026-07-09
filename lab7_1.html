@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.1: การสร้างและจัดการ Array/Object</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 text-center">ระบบจัดการข้อมูลนักเรียน</h2>
+            <p class="text-slate-400 text-center mb-8">สรุปผลการเรียนและรายชื่อนักเรียนเกรด A</p>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-8">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 text-slate-600 uppercase text-sm font-semibold">
+                        <tr>
+                            <th class="py-4 px-6">ID</th>
+                            <th class="py-4 px-6">ชื่อ - นามสกุล</th>
+                            <th class="py-4 px-6 text-center">คะแนนเฉลี่ย</th>
+                            <th class="py-4 px-6 text-center">เกรด</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody" class="divide-y divide-slate-100">
+                        </tbody>
+                </table>
+            </div>
+            <div id="gradeA" class="bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-2xl border border-emerald-100 flex items-center gap-4">
+                <div class="bg-emerald-500 p-3 rounded-full">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div id="gradeAContent"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const students = [
+            { id: 1, name: "ขันแดง จานดี", scores: [85, 90, 88], grade: "A" },
+            { id: 2, name: "ขันเขียว จานดำ", scores: [75, 80, 78], grade: "B" },
+            { id: 3, name: "ขันฟ้า จานลาย", scores: [95, 92, 94], grade: "A" },
+            { id: 4, name: "ขันขาว จานเดียว", scores: [65, 70, 68], grade: "C" }
+        ];
+        function displayStudents() {
+            const tableBody = document.getElementById("studentTableBody");
+            
+            tableBody.innerHTML = students.map(student => {
+                let avgScore = student.scores.reduce((a, b) => a + b, 0) / student.scores.length;
+                
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors duration-200">
+                        <td class="py-4 px-6 text-slate-500 font-medium">#${student.id}</td>
+                        <td class="py-4 px-6 font-semibold text-slate-800">${student.name}</td>
+                        <td class="py-4 px-6 text-center text-slate-600">${avgScore.toFixed(2)}</td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full font-bold text-sm">${student.grade}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            let gradeA = students.filter(s => s.grade === "A");
+            document.getElementById("gradeAContent").innerHTML = `
+                <div>
+                    <p class="text-emerald-800 font-semibold">นักเรียนที่ได้เกรด A</p>
+                    <p class="text-emerald-600 text-sm font-bold">${gradeA.map(s => s.name).join(", ")}</p>
+                </div>
+            `;
+        }
+
+        window.onload = displayStudents;
+    </script>
+</body>
+</html>

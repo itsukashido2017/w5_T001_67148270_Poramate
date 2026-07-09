@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.2: การคำนวณ/ภาษีมูลค่าเพิ่มและส่วนลดในตาราง</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { background-color: #f8fafc; padding: 16px; border-bottom: 2px solid #e2e8f0; color: #475569; }
+        td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
+        tr:hover { background-color: #f8fafc; transition: 0.2s; }
+        .summary-row td { padding: 12px 16px; font-weight: 600; }
+        .summary-value { color: #2563eb; }
+        .discount-value { color: #dc2626; }
+        .net-value { color: #059669; font-size: 1.25rem; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto space-y-10">
+        <header class="text-center space-y-2">
+            <h2 class="text-4xl font-bold text-slate-800">ระบบคำนวณการขายสินค้า (Lab 8.2)</h2>
+            <p class="text-slate-500">ตัวอย่างการประมวลผลข้อมูลผ่าน Loop ประเภทต่างๆ</p>
+        </header>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-semibold text-blue-600 mb-4 flex items-center">
+                <span class="bg-blue-100 p-2 rounded-lg mr-3">for</span> สร้างตารางด้วย For Loop
+            </h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-100">
+                <table id="tableForLoop"></table>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-semibold text-purple-600 mb-4 flex items-center">
+                <span class="bg-purple-100 p-2 rounded-lg mr-3">while</span> สร้างตารางด้วย While Loop
+            </h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-100">
+                <table id="tableWhileLoop"></table>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-semibold text-green-600 mb-4 flex items-center">
+                <span class="bg-green-100 p-2 rounded-lg mr-3">do-while</span> สร้างตารางด้วย Do-While Loop
+            </h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-100">
+                <table id="tableDoWhileLoop"></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { name: "Keyboard", price: 1200, qty: 2 },
+            { name: "Mouse", price: 500, qty: 3 },
+            { name: "Monitor", price: 4500, qty: 1 },
+            { name: "Speaker", price: 1500, qty: 1 },
+            { name: "Headphones", price: 800, qty: 2 }
+        ];
+
+        function getTableHeader() {
+            return `<thead><tr><th>ชื่อสินค้า</th><th>ราคา/หน่วย</th><th>จำนวน</th><th>รวม</th></tr></thead>`;
+        }
+
+        function generateSummaryRows(total) {
+            let discount = (total >= 10000) ? total * 0.10 : (total >= 5000 ? total * 0.05 : 0);
+            let afterDiscount = total - discount;
+            let vat = afterDiscount * 0.07;
+            let netTotal = afterDiscount + vat;
+
+            return `
+                <tr class="summary-row bg-slate-50"><td colspan="3" class="text-right">ราคารวม (ก่อนหักส่วนลด)</td><td class="summary-value">${total.toLocaleString(undefined, {minimumFractionDigits: 2})}</td></tr>
+                <tr class="summary-row bg-red-50"><td colspan="3" class="text-right">ส่วนลดที่ได้รับ</td><td class="discount-value">- ${discount.toLocaleString(undefined, {minimumFractionDigits: 2})}</td></tr>
+                <tr class="summary-row bg-slate-50"><td colspan="3" class="text-right">ภาษีมูลค่าเพิ่ม (VAT 7%)</td><td class="summary-value">${vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td></tr>
+                <tr class="summary-row bg-green-50"><td colspan="3" class="text-right">ยอดสุทธิที่ต้องชำระ</td><td class="net-value">${netTotal.toLocaleString(undefined, {minimumFractionDigits: 2})}</td></tr>
+            `;
+        }
+
+        // Functions for Loops... (คงตรรกะเดิมของคุณไว้ แต่เพิ่มหัวตาราง)
+        function renderWithForLoop() {
+            let html = getTableHeader() + "<tbody>";
+            let total = 0;
+            for (let i = 0; i < products.length; i++) {
+                let item = products[i];
+                let itemTotal = item.price * item.qty;
+                total += itemTotal;
+                html += `<tr><td>${item.name}</td><td>${item.price.toLocaleString()}</td><td>${item.qty}</td><td>${itemTotal.toLocaleString()}</td></tr>`;
+            }
+            html += "</tbody>" + generateSummaryRows(total);
+            document.getElementById("tableForLoop").innerHTML = html;
+        }
+
+        function renderWithWhileLoop() {
+            let html = getTableHeader() + "<tbody>";
+            let total = 0, i = 0;
+            while (i < products.length) {
+                let item = products[i];
+                let itemTotal = item.price * item.qty;
+                total += itemTotal;
+                html += `<tr><td>${item.name}</td><td>${item.price.toLocaleString()}</td><td>${item.qty}</td><td>${itemTotal.toLocaleString()}</td></tr>`;
+                i++;
+            }
+            html += "</tbody>" + generateSummaryRows(total);
+            document.getElementById("tableWhileLoop").innerHTML = html;
+        }
+
+        function renderWithDoWhileLoop() {
+            let html = getTableHeader() + "<tbody>";
+            let total = 0, i = 0;
+            if (products.length > 0) {
+                do {
+                    let item = products[i];
+                    let itemTotal = item.price * item.qty;
+                    total += itemTotal;
+                    html += `<tr><td>${item.name}</td><td>${item.price.toLocaleString()}</td><td>${item.qty}</td><td>${itemTotal.toLocaleString()}</td></tr>`;
+                    i++;
+                } while (i < products.length);
+            }
+            html += "</tbody>" + generateSummaryRows(total);
+            document.getElementById("tableDoWhileLoop").innerHTML = html;
+        }
+
+        window.onload = () => { renderWithForLoop(); renderWithWhileLoop(); renderWithDoWhileLoop(); };
+    </script>
+</body>
+</html>

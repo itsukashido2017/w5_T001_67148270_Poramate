@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5.1: ระบบสั่งซื้อ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-12 px-4">
+
+    <div class="max-w-xl mx-auto space-y-8">
+        
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-slate-800">🛒 IT Gadget Shop</h1>
+            <p class="text-slate-500 mt-2">เลือกสินค้าที่ถูกใจ แล้วระบบจะคำนวณส่วนลดให้ทันที</p>
+        </div>
+        
+        <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+            <div class="mb-6 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                <p class="text-sm text-blue-700 font-medium">โปรโมชั่นพิเศษ:</p>
+                <p class="text-blue-900 font-semibold">ซื้อครบ 500 ลด 10% | ซื้อครบ 1,000 ลด 15%</p>
+            </div>
+            
+            <div id="productList" class="space-y-3 mb-6"></div>
+
+            <button onclick="calculateTotal()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg">
+                คำนวณราคาสุทธิ
+            </button>
+        </div>
+
+        <div id="resultContainer" class="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 hidden animate-in fade-in zoom-in duration-500">
+            <h3 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-4">สรุปยอดสั่งซื้อ</h3>
+            
+            <div class="space-y-4 text-lg">
+                <div class="flex justify-between text-slate-600">
+                    <span>ราคาสินค้ารวม:</span>
+                    <span id="displayTotal" class="font-medium">0 บาท</span>
+                </div>
+                <div class="flex justify-between text-emerald-600">
+                    <span id="displayDiscountText">ส่วนลด (0%):</span>
+                    <span id="displayDiscountAmount" class="font-bold">- 0 บาท</span>
+                </div>
+                <div class="flex justify-between pt-6 border-t border-slate-200 text-2xl font-bold text-blue-700">
+                    <span>ยอดที่ต้องชำระ:</span>
+                    <span id="displayNetTotal">0 บาท</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: "p1", name: "เมาส์ไร้สาย (Wireless Mouse)", price: 350 },
+            { id: "p2", name: "คีย์บอร์ดแมคคานิคอล (Mechanical)", price: 890 },
+            { id: "p3", name: "หูฟังเกมมิ่ง (Gaming Headset)", price: 1200 },
+            { id: "p4", name: "แผ่นรองเมาส์ (Mousepad)", price: 150 },
+            { id: "p5", name: "แฟลชไดร์ฟ (64GB)", price: 250 }
+        ];
+
+        function renderProducts() {
+            const container = document.getElementById('productList');
+            let html = '';
+            products.forEach(product => {
+                html += `
+                    <label class="flex items-center p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition-all duration-200 group">
+                        <input type="checkbox" name="productItems" value="${product.price}" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="ml-4 flex-1 text-slate-700 group-hover:text-blue-900 font-medium">${product.name}</span>
+                        <span class="font-bold text-slate-900 bg-white px-3 py-1 rounded-full shadow-sm">${product.price} ฿</span>
+                    </label>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function calculateTotal() {
+            const checkboxes = document.querySelectorAll('input[name="productItems"]:checked');
+            if (checkboxes.length === 0) {
+                alert("กรุณาเลือกสินค้าอย่างน้อย 1 รายการครับ");
+                return;
+            }
+
+            let total = 0;
+            checkboxes.forEach(box => total += parseFloat(box.value));
+
+            let discountPercent = total > 1000 ? 15 : (total > 500 ? 10 : 0);
+            let discountAmount = (total * discountPercent) / 100;
+            let netTotal = total - discountAmount;
+
+            const container = document.getElementById('resultContainer');
+            container.classList.remove('hidden');
+            
+            document.getElementById('displayTotal').innerText = `${total.toLocaleString()} บาท`;
+            document.getElementById('displayDiscountText').innerText = `ส่วนลด (${discountPercent}%):`;
+            document.getElementById('displayDiscountAmount').innerText = `- ${discountAmount.toLocaleString()} บาท`;
+            document.getElementById('displayNetTotal').innerText = `${netTotal.toLocaleString()} บาท`;
+        }
+
+        window.onload = renderProducts;
+    </script>
+</body>
+</html>

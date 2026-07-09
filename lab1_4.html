@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 1.4 - Form Validation</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background-color: #f9f9f9;
+        }
+        .container {
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: bold;
+        }
+        input { 
+            width: 100%; 
+            padding: 8px; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button { 
+            padding: 10px 15px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px;
+            cursor: pointer; 
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover { 
+            background-color: #0056b3; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>แบบฟอร์มสมัครสมาชิก</h2>
+        <form id="registerForm" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="name">ชื่อ-นามสกุล:</label>
+                <input type="text" id="name" placeholder="ระบุชื่อของคุณ">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">อีเมล:</label>
+                <input type="text" id="email" placeholder="example@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">เบอร์โทรศัพท์ (10 หลัก):</label>
+                <input type="text" id="phone" placeholder="08xxxxxxxx">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร):</label>
+                <input type="password" id="password" placeholder="******">
+            </div>
+            
+            <button type="submit">สมัครสมาชิก</button>
+        </form>
+    </div>
+
+    <script>
+        function validateForm() {
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+            let errors = [];
+
+            if (name === "") errors.push("Please enter your name");
+            if (email === "" || !email.includes("@")) errors.push("Please enter a valid email address");
+            if (phone === "" || phone.length < 9 || isNaN(phone)) errors.push("Please enter a valid 10-digit phone number");
+            if (password.length < 6) errors.push("Password must be at least 6 characters long");
+
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false; // หยุดการส่งฟอร์มถ้าข้อมูลผิด
+            }
+            
+            alert("Registration successful!");
+            return true; // ยอมให้ส่งฟอร์มถ้าข้อมูลถูกต้อง
+        }
+    </script>
+</body>
+</html>

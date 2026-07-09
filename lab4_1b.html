@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.1b: แสดงข้อมูล (localStorage)</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; margin: 20px; transition: 0.3s; }
+        .container { max-width: 400px; margin: auto; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: 0.3s; }
+        
+        /* สไตล์สำหรับ Light Mode */
+        body.light { background-color: #f4f7f6; color: #333; }
+        .light .container { background-color: white; }
+        
+        /* สไตล์สำหรับ Dark Mode */
+        body.dark { background-color: #222; color: #f1f1f1; }
+        .dark .container { background-color: #333; }
+
+        h2 { text-align: center; }
+        .data-box { margin-bottom: 20px; padding: 15px; border: 1px dashed #ccc; border-radius: 4px; }
+        button { padding: 10px; margin-top: 10px; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        .btn-clear { background-color: #dc3545; }
+        .btn-clear:hover { background-color: #c82333; }
+        .btn-theme { background-color: #6c757d; }
+        .btn-theme:hover { background-color: #5a6268; }
+        .btn-back { background-color: #28a745; display: block; text-align: center; text-decoration: none; padding: 10px; border-radius: 4px; margin-top: 10px; }
+        .btn-back:hover { background-color: #218838; }
+    </style>
+</head>
+<body class="light" id="bodyElement">
+    <div class="container">
+        <h2>ข้อมูลที่บันทึกไว้ 📋</h2>
+        
+        <div class="data-box" id="displayArea">
+            <p>ยังไม่มีข้อมูลในระบบ</p>
+        </div>
+        
+        <button class="btn-theme" onclick="toggleTheme()">🌓 เปลี่ยน Theme</button>
+        <button class="btn-clear" onclick="clearData()">🗑️ ล้างข้อมูลทั้งหมด</button>
+        <a href="lab4_1a.html" class="btn-back">กลับไปหน้ากรอกข้อมูล</a>
+    </div>
+
+    <script>
+        // ฟังก์ชันทำงานเมื่อโหลดหน้าเว็บ
+        window.onload = function() {
+            loadData();
+        };
+
+        function loadData() {
+            // อ่านข้อมูลจาก localStorage
+            let savedData = localStorage.getItem("userData");
+            let displayArea = document.getElementById("displayArea");
+            let bodyElement = document.getElementById("bodyElement");
+
+            if (savedData) {
+                // แปลง String กลับเป็น Object
+                let user = JSON.parse(savedData);
+                
+                displayArea.innerHTML = `
+                    <p><strong>ชื่อ:</strong> ${user.name}</p>
+                    <p><strong>อีเมล:</strong> ${user.email}</p>
+                    <p><strong>เบอร์โทร:</strong> ${user.phone}</p>
+                    <p><strong>Theme ปัจจุบัน:</strong> ${user.theme}</p>
+                `;
+
+                // ปรับ Theme ตามข้อมูลที่โหลดมา
+                bodyElement.className = user.theme;
+            } else {
+                displayArea.innerHTML = `<p style="color:red; text-align:center;">ยังไม่มีข้อมูลในระบบ</p>`;
+            }
+        }
+
+        function clearData() {
+            if(confirm("คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูล?")) {
+                localStorage.removeItem("userData");
+                alert("ล้างข้อมูลเรียบร้อยแล้ว");
+                loadData(); // รีโหลดข้อมูลบนหน้าจอ
+            }
+        }
+
+        function toggleTheme() {
+            let bodyElement = document.getElementById("bodyElement");
+            let currentTheme = bodyElement.className;
+            let newTheme = currentTheme === "light" ? "dark" : "light";
+            
+            // อัปเดตคลาสบน Body
+            bodyElement.className = newTheme;
+
+            // อัปเดตข้อมูล Theme ใน localStorage ด้วย (ถ้ามีข้อมูลเดิมอยู่)
+            let savedData = localStorage.getItem("userData");
+            if (savedData) {
+                let user = JSON.parse(savedData);
+                user.theme = newTheme;
+                localStorage.setItem("userData", JSON.stringify(user));
+                loadData(); // อัปเดตข้อความบนจอ
+            }
+        }
+    </script>
+</body>
+</html>

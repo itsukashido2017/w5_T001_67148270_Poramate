@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.2a: เลือกสินค้า</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .card { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        button { background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🛍️ รายการสินค้า</h2>
+        <div class="item">
+            <span>Keyboard (500.-)</span>
+            <button onclick="addToCart('Keyboard', 500)">เพิ่ม</button>
+        </div>
+        <div class="item">
+            <span>Mouse (300.-)</span>
+            <button onclick="addToCart('Mouse', 300)">เพิ่ม</button>
+        </div>
+        <div class="item">
+            <span>Monitor (3000.-)</span>
+            <button onclick="addToCart('Monitor', 3000)">เพิ่ม</button>
+        </div>
+        <br>
+        <a href="lab4_2b.html" style="text-decoration:none; color:#007bff;">ไปที่ตะกร้าสินค้าของคุณ</a>
+    </div>
+
+    <script>
+        function addToCart(name, price) {
+            let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+            cart.push({ id: Date.now(), name: name, price: price }); // ใส่ id เพื่อใช้ตอนลบ
+            sessionStorage.setItem("cart", JSON.stringify(cart));
+            alert(name + " ถูกเพิ่มแล้ว!");
+        }
+    </script>
+</body>
+</html>

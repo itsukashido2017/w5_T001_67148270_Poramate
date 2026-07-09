@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 4.2b: ตะกร้าสินค้า</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .card { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .del-btn { background-color: #dc3545; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🛒 ตะกร้าสินค้าของคุณ</h2>
+        <div id="cart-items"></div>
+        <h3 id="total-price"></h3>
+        <a href="lab4_2a.html">← กลับไปเลือกสินค้า</a>
+    </div>
+
+    <script>
+        function renderCart() {
+            let cart = JSON.parse(sessionStorage.getItem("cart")) || [];
+            let display = document.getElementById("cart-items");
+            let totalDiv = document.getElementById("total-price");
+            let total = 0;
+
+            if (cart.length === 0) {
+                display.innerHTML = "<p>ตะกร้าว่างเปล่า</p>";
+                totalDiv.innerHTML = "";
+            } else {
+                let html = "<ul>";
+                cart.forEach((item, index) => {
+                    html += `<li>${item.name} - ${item.price} บาท 
+                             <button class="del-btn" onclick="removeItem(${index})">ลบ</button></li>`;
+                    total += item.price;
+                });
+                html += "</ul>";
+                display.innerHTML = html;
+                totalDiv.innerHTML = `ราคารวม: ${total} บาท`;
+            }
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(sessionStorage.getItem("cart"));
+            cart.splice(index, 1); // ลบสินค้าออกจาก Array ตามตำแหน่ง (index)
+            sessionStorage.setItem("cart", JSON.stringify(cart));
+            renderCart(); // แสดงผลใหม่หลังลบ
+        }
+
+        window.onload = renderCart;
+    </script>
+</body>
+</html>

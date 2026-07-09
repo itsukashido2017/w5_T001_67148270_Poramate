@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 6.2: การกรองข้อมูลด้วยหลายเงื่อนไข</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-5xl mx-auto space-y-8">
+        
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h2 class="text-2xl font-bold text-slate-800">รายการสินค้าทั้งหมด</h2>
+            
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <label for="categoryFilter" class="font-medium text-slate-600">หมวดหมู่:</label>
+                <select id="categoryFilter" onchange="filterProducts()" class="w-full sm:w-48 px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none bg-slate-50 transition-all cursor-pointer">
+                    <option value="ทั้งหมด">ทั้งหมด (All)</option>
+                    <option value="เสื้อผ้า">เสื้อผ้า (Clothing)</option>
+                    <option value="อุปกรณ์">อุปกรณ์ (Equipment)</option>
+                    <option value="อาหาร">อาหาร (Food)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="productContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { name: "เสื้อยืดคอกลม", category: "เสื้อผ้า", price: 250, stock: 15 },
+            { name: "กางเกงยีนส์", category: "เสื้อผ้า", price: 890, stock: 5 },
+            { name: "แจ็คเก็ตกันหนาว", category: "เสื้อผ้า", price: 1200, stock: 0 }, 
+            { name: "เต็นท์โดม 2 คน", category: "อุปกรณ์", price: 1500, stock: 8 },
+            { name: "ไฟฉาย LED", category: "อุปกรณ์", price: 350, stock: 20 },
+            { name: "กระติกน้ำสูญญากาศ", category: "อุปกรณ์", price: 450, stock: 12 },
+            { name: "อาหารแห้งเซ็ต A", category: "อาหาร", price: 199, stock: 30 },
+            { name: "โปรตีนแท่ง (Energy Bar)", category: "อาหาร", price: 45, stock: 50 },
+            { name: "น้ำดื่ม 1.5 ลิตร", category: "อาหาร", price: 15, stock: 100 }
+        ];
+
+        function renderProducts(itemsToDisplay) {
+            const container = document.getElementById('productContainer');
+            container.innerHTML = ''; // ล้างค่าเก่า
+
+            if (itemsToDisplay.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-slate-400 py-10">ไม่พบสินค้าในหมวดหมู่นี้</p>`;
+                return;
+            }
+
+            itemsToDisplay.forEach(product => {
+                const isOutOfStock = product.stock === 0;
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full group";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-lg font-bold text-slate-800">${product.name}</h3>
+                            <span class="bg-slate-100 text-slate-600 text-[10px] px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">${product.category}</span>
+                        </div>
+                        <p class="text-3xl font-black text-blue-600 mb-6">฿${product.price.toLocaleString()}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex justify-between items-center text-sm">
+                        <span class="text-slate-400">สถานะ:</span>
+                        <span class="${isOutOfStock ? 'text-red-500 font-bold' : 'text-emerald-600 font-semibold'}">
+                            ${isOutOfStock ? 'สินค้าหมด' : `มีสินค้า (${product.stock} ชิ้น)`}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterProducts() {
+            let selectedCategory = document.getElementById('categoryFilter').value;
+            let container = document.getElementById('productContainer');
+            
+            // เพิ่มเอฟเฟกต์ Fade out/in
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // Trigger reflow
+            container.classList.add('fade-in');
+
+            let filteredProducts = products.filter(product => {
+                if (selectedCategory === "ทั้งหมด") return true;
+                return product.category === selectedCategory;
+            });
+            renderProducts(filteredProducts);
+        }
+
+        window.onload = () => renderProducts(products);
+    </script>
+</body>
+</html>

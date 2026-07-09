@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.2: การใช้ JSON และการแปลงข้อมูล</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+            <div class="text-center mb-10 border-b border-slate-100 pb-6">
+                <h2 class="text-3xl font-bold text-slate-800">ระบบจัดการสินค้า (JSON Data)</h2>
+                <p class="text-slate-400 mt-2">จัดการข้อมูลด้วย Array Methods และ JSON</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <label class="block text-sm font-semibold text-slate-600 mb-3">นำเข้าข้อมูล (Import JSON)</label>
+                    <input type="file" id="fileInput" accept=".json" onchange="importJSON(event)" 
+                        class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer transition">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="exportJSON()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-2xl transition-all shadow-lg shadow-emerald-200 flex items-center justify-center gap-2">
+                        ดาวน์โหลด JSON (Export)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <h3 class="font-bold text-lg text-indigo-700 mb-4 flex items-center gap-2">📦 รายการสินค้า</h3>
+                    <ul id="productList" class="space-y-2 text-slate-700"></ul>
+                </div>
+
+                <div class="bg-purple-50 p-6 rounded-2xl border border-purple-100">
+                    <h3 class="font-bold text-lg text-purple-700 mb-4 flex items-center gap-2">🏷️ รายชื่อสินค้า (Map)</h3>
+                    <p id="productNames" class="text-purple-800 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 md:col-span-2">
+                    <h3 class="font-bold text-lg text-orange-700 mb-4 flex items-center gap-2">💎 สินค้าราคาสูง (> 1,000 บาท)</h3>
+                    <ul id="expensiveProducts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></ul>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-slate-900 text-white p-6 rounded-2xl flex justify-between items-center shadow-2xl">
+                <span class="font-bold text-lg">มูลค่าสินค้ารวมทั้งหมด:</span>
+                <span id="totalValue" class="text-3xl font-black text-emerald-400">0 บาท</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        let products = [
+            { id: 1, name: "Watch", price: 3000 },
+            { id: 2, name: "Bag", price: 1200 },
+            { id: 3, name: "Shoes", price: 2500 },
+            { id: 4, name: "Hat", price: 500 }
+        ];
+        function updateUI() {
+            // forEach List
+            document.getElementById("productList").innerHTML = products.map(item => 
+                `<li class="flex justify-between items-center p-2 bg-white rounded-lg border border-slate-100">
+                    <span class="font-medium">${item.name}</span>
+                    <span class="text-slate-400 text-sm">${item.price.toLocaleString()} บาท</span>
+                </li>`
+            ).join('');
+            // Map Names
+            document.getElementById("productNames").innerText = products.map(item => item.name).join(", ");
+            // Filter
+            const expensiveItems = products.filter(item => item.price >= 1000);
+            document.getElementById("expensiveProducts").innerHTML = expensiveItems.length > 0 
+                ? expensiveItems.map(item => `<li class="bg-white p-3 rounded-xl border border-orange-100 font-medium text-orange-800">${item.name}</li>`).join('')
+                : "<li>ไม่มีสินค้าที่ตรงเงื่อนไข</li>";
+            // Reduce
+            const total = products.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById("totalValue").innerText = `${total.toLocaleString()} บาท`;
+        }
+        function exportJSON() {
+            const jsonString = JSON.stringify(products, null, 2);
+            const blob = new Blob([jsonString], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "products_data.json"; 
+            a.click();
+        }
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        products = importedData; 
+                        updateUI(); 
+                        alert("อัปโหลดข้อมูลสำเร็จ!");
+                    }
+                } catch (error) { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
+            };
+            reader.readAsText(file); 
+        }
+        window.onload = updateUI;
+    </script>
+</body>
+</html>

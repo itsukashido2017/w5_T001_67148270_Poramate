@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 6.1: ระบบแปลงหน่วยอัจฉริยะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4 flex items-center justify-center">
+
+    <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-2xl border border-slate-100">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-slate-800">Unit Converter</h2>
+            <p class="text-slate-400 text-sm mt-1">แปลงหน่วยง่ายๆ ด้วยปลายนิ้ว</p>
+        </div>
+        
+        <form onsubmit="event.preventDefault(); convertUnit();" class="space-y-6">
+            <div>
+                <label for="inputValue" class="block text-sm font-medium text-slate-700 mb-2">ตัวเลขที่ต้องการแปลง</label>
+                <input type="number" id="inputValue" required step="any" 
+                    class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 transition-all outline-none" 
+                    placeholder="เช่น 100">
+            </div>
+
+            <div>
+                <label for="convertType" class="block text-sm font-medium text-slate-700 mb-2">รูปแบบการแปลง</label>
+                <select id="convertType" class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 transition-all outline-none cursor-pointer">
+                    <option value="kg_to_lbs">กิโลกรัม -> ปอนด์ (Kg to Lbs)</option>
+                    <option value="c_to_f">เซลเซียส -> ฟาเรนไฮต์ (°C to °F)</option>
+                    <option value="km_to_miles">กิโลเมตร -> ไมล์ (Km to Miles)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold py-4 rounded-2xl transition-all shadow-lg shadow-indigo-200">
+                คำนวณผลลัพธ์
+            </button>
+        </form>
+
+        <div id="resultContainer" class="mt-8 pt-6 border-t border-slate-100 hidden">
+            <div id="displayResult" class="text-center text-lg font-medium text-indigo-700 bg-indigo-50 py-4 px-4 rounded-2xl border border-indigo-100">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function convertUnit() {
+            let inputValue = parseFloat(document.getElementById('inputValue').value);
+            let convertType = document.getElementById('convertType').value;
+            let result = 0;
+            let resultText = "";
+
+            switch (convertType) {
+                case 'kg_to_lbs':
+                    result = inputValue * 2.20462;
+                    resultText = `ผลลัพธ์: ${inputValue} กก. = ${result.toFixed(2)} ปอนด์`;
+                    break;
+                case 'c_to_f':
+                    result = (inputValue * 9/5) + 32;
+                    resultText = `ผลลัพธ์: ${inputValue} °C = ${result.toFixed(2)} °F`;
+                    break;
+                case 'km_to_miles':
+                    result = inputValue * 0.621371;
+                    resultText = `ผลลัพธ์: ${inputValue} กม. = ${result.toFixed(2)} ไมล์`;
+                    break;
+                default:
+                    resultText = "กรุณาเลือกประเภทการแปลง";
+            }
+
+            const container = document.getElementById('resultContainer');
+            container.classList.remove('hidden');
+            document.getElementById('displayResult').innerText = resultText;
+        }
+    </script>
+</body>
+</html>

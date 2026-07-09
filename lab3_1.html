@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.1: ฟอร์มคำนวณสินเชื่อบ้าน</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; margin: 20px; background-color: #f4f7f6; }
+        .container { max-width: 500px; margin: auto; padding: 25px; background: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 12px 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #218838; }
+        #result { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 4px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>คำนวณสินเชื่อบ้าน 🏡</h2>
+        
+        <div class="form-group">
+            <label for="salary">เงินเดือน (บาท):</label>
+            <input type="number" id="salary" placeholder="เช่น 30000" min="0">
+        </div>
+        <div class="form-group">
+            <label for="loanAmount">วงเงินกู้ที่ต้องการ (บาท):</label>
+            <input type="number" id="loanAmount" placeholder="เช่น 2000000" min="0">
+        </div>
+        <div class="form-group">
+            <label for="interestRate">อัตราดอกเบี้ยต่อปี (%):</label>
+            <input type="number" id="interestRate" step="0.01" value="5" min="0">
+        </div>
+        <div class="form-group">
+            <label for="years">ระยะเวลาผ่อน (ปี):</label>
+            <input type="number" id="years" value="30" min="1">
+        </div>
+        
+        <button onclick="calculateLoan()">คำนวณค่างวด</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function calculateLoan() {
+            // รับค่าตัวแปรและแปลงชนิดข้อมูล
+            let monthlySalary = parseFloat(document.getElementById("salary").value);
+            let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+            let interestRateYearly = parseFloat(document.getElementById("interestRate").value);
+            let interestRate = interestRateYearly / 100 / 12;
+            let years = parseInt(document.getElementById("years").value);
+            let months = years * 12;
+
+            // ป้องกันการกรอกข้อมูลไม่ครบ
+            if (isNaN(monthlySalary) || isNaN(loanAmount) || isNaN(interestRateYearly) || isNaN(years)) {
+                alert("กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง");
+                return;
+            }
+
+            // ตรวจสอบวงเงินกู้สูงสุด (ต้องไม่เกิน 200 เท่าของเงินเดือน)
+            let maxLoan = monthlySalary * 200;
+            if (loanAmount > maxLoan) {
+                alert(`วงเงินกู้สูงสุดคือ ${maxLoan.toLocaleString()} บาท (200 เท่าของเงินเดือน)`);
+                return;
+            }
+
+            // คำนวณค่างวดรายเดือนด้วยสูตร PMT
+            let monthlyPayment = (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+            // แสดงผลลัพธ์
+            if (isFinite(monthlyPayment)) {
+                let totalPayment = monthlyPayment * months;
+                let totalInterest = totalPayment - loanAmount;
+
+                let resultDiv = document.getElementById("result");
+                resultDiv.style.display = "block";
+                
+                // สรุปผลลัพธ์
+                resultDiv.innerHTML = `
+                    <h4>สรุปสินเชื่อบ้าน</h4>
+                    <p>วงเงินกู้: <strong>${loanAmount.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong> บาท</p>
+                    <p>อัตราดอกเบี้ย: <strong>${interestRateYearly.toFixed(2)}</strong> % ต่อปี</p>
+                    <p>ระยะเวลา: <strong>${years}</strong> ปี (${months} เดือน)</p>
+                    <hr>
+                    <p><strong>ค่างวดต่อเดือน: <span style="color:red;">${monthlyPayment.toLocaleString(undefined, {minimumFractionDigits: 2})}</span> บาท</strong></p>
+                    <p>รวมทั้งสิ้น: <strong>${totalPayment.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong> บาท</p>
+                    <p>ดอกเบี้ยรวม: <strong>${totalInterest.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong> บาท</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

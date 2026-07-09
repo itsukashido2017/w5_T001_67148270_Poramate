@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Lab 5.2: ระบบคำนวณค่าส่งสินค้า</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen py-10 px-4 flex items-center justify-center">
+
+    <div class="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl border border-slate-200">
+        <h2 class="text-3xl font-bold text-slate-800 mb-2 text-center">คำนวณค่าส่งสินค้า</h2>
+        <p class="text-center text-slate-500 mb-6">กรอกข้อมูลเพื่อคำนวณยอดชำระสุทธิ</p>
+        
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 p-4 rounded-xl mb-6 text-center shadow-inner">
+            <p class="text-emerald-700 font-semibold text-sm">🔥 โปรโมชั่น: ซื้อครบ 500 บาท จัดส่งฟรีทันที!</p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); calculateShipping();" class="space-y-5">
+            <div>
+                <label for="productPrice" class="block text-sm font-medium text-slate-700 mb-1">ราคาสินค้ารวม (บาท)</label>
+                <input type="number" id="productPrice" required min="1" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition" placeholder="เช่น 350">
+            </div>
+
+            <div>
+                <label for="shippingMethod" class="block text-sm font-medium text-slate-700 mb-1">รูปแบบการจัดส่ง</label>
+                <select id="shippingMethod" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white transition appearance-none">
+                    <option value="50">EMS - ด่วนพิเศษ (50 บาท)</option>
+                    <option value="30">ลงทะเบียน (30 บาท)</option>
+                    <option value="15">พัสดุธรรมดา (15 บาท)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg shadow-blue-200">
+                คำนวณยอดสุทธิ
+            </button>
+        </form>
+
+        <div id="resultContainer" class="mt-8 pt-6 border-t border-slate-100 hidden animate-in fade-in duration-500">
+            <h3 class="font-bold text-slate-800 mb-4">สรุปยอดชำระเงิน</h3>
+            <div class="bg-slate-50 p-4 rounded-xl space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">ค่าสินค้า:</span>
+                    <span id="displayProductPrice" class="font-semibold text-slate-800">0 บาท</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span id="displayShippingText" class="text-slate-600">ค่าจัดส่ง:</span>
+                    <span id="displayShippingCost" class="font-semibold text-slate-800">0 บาท</span>
+                </div>
+                <div class="flex justify-between items-center pt-3 mt-2 border-t border-slate-200">
+                    <span class="text-lg font-bold text-slate-800">ยอดรวมทั้งสิ้น:</span>
+                    <span id="displayNetTotal" class="text-2xl font-bold text-blue-700">0 บาท</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateShipping() {
+            let productPrice = parseFloat(document.getElementById('productPrice').value);
+            let shippingSelect = document.getElementById('shippingMethod');
+            let shippingCost = parseFloat(shippingSelect.value);
+            let shippingName = shippingSelect.options[shippingSelect.selectedIndex].text.split(' - ')[0];
+            
+            if (productPrice >= 500) {
+                shippingCost = 0; 
+            }
+
+            let netTotal = productPrice + shippingCost;
+            document.getElementById('resultContainer').classList.remove('hidden');
+            document.getElementById('displayProductPrice').innerText = `${productPrice.toLocaleString()} บาท`;
+
+            if (shippingCost === 0) {
+                document.getElementById('displayShippingText').innerText = `ค่าจัดส่ง (${shippingName}):`;
+                document.getElementById('displayShippingCost').innerHTML = `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold uppercase">ส่งฟรี</span>`;
+            } else {
+                document.getElementById('displayShippingText').innerText = `ค่าจัดส่ง (${shippingName}):`;
+                document.getElementById('displayShippingCost').innerText = `${shippingCost} บาท`;
+            }
+            
+            document.getElementById('displayNetTotal').innerText = `${netTotal.toLocaleString()} บาท`;
+        }
+    </script>
+</body>
+</html>

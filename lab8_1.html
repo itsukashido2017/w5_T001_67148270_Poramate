@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.1: ระบบคำนวณสินเชื่อและตารางผ่อนชำระ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+        .table-container { scrollbar-width: thin; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+
+    <div class="max-w-4xl mx-auto space-y-8">
+        
+        <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 text-center">คำนวณสินเชื่อ</h2>
+            <p class="text-center text-slate-400 mb-8">ตรวจสอบตารางการผ่อนชำระรายงวด</p>
+            
+            <form onsubmit="event.preventDefault(); generateAmortizationTable();" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">จำนวนเงินกู้ (บาท)</label>
+                    <input type="number" id="loanAmount" required min="1" class="w-full px-5 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition" placeholder="100,000">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">ดอกเบี้ย (% ต่อปี)</label>
+                    <input type="number" id="interestRate" required step="0.01" min="0" class="w-full px-5 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition" placeholder="5.50">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">ระยะเวลา (เดือน)</label>
+                    <input type="number" id="months" required min="1" class="w-full px-5 py-3 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition" placeholder="24">
+                </div>
+                <div class="md:col-span-3">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-200">
+                        สร้างตารางผ่อนชำระ
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div id="resultContainer" class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 hidden animate-in fade-in zoom-in duration-500">
+            
+            <div id="summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                </div>
+
+            <h4 class="text-xl font-bold text-slate-800 mb-4">รายละเอียดการผ่อนชำระ</h4>
+            <div class="table-container overflow-x-auto max-h-[400px] rounded-2xl border border-slate-200 shadow-inner">
+                <table class="w-full text-sm text-right">
+                    <thead class="bg-slate-50 text-slate-600 sticky top-0 shadow-sm">
+                        <tr>
+                            <th class="px-6 py-4 text-center">งวดที่</th>
+                            <th class="px-6 py-4">ค่างวด</th>
+                            <th class="px-6 py-4 text-red-500">ดอกเบี้ย</th>
+                            <th class="px-6 py-4 text-emerald-600">เงินต้น</th>
+                            <th class="px-6 py-4 text-slate-800">คงเหลือ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="amortizationTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateAmortizationTable() {
+            let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+            let interestRate = parseFloat(document.getElementById("interestRate").value) / 100 / 12;
+            let months = parseInt(document.getElementById("months").value);
+            let monthlyPayment = (interestRate === 0) ? (loanAmount / months) : (loanAmount * interestRate * Math.pow(1 + interestRate, months)) / (Math.pow(1 + interestRate, months) - 1);
+
+            let tableHtml = "";
+            let remaining = loanAmount;
+            let totalInterest = 0;
+
+            for (let i = 1; i <= months; i++) {
+                let interest = remaining * interestRate;
+                let principal = monthlyPayment - interest;
+                remaining -= principal;
+                totalInterest += interest;
+
+                tableHtml += `<tr class="hover:bg-blue-50/50 transition">
+                    <td class="px-6 py-4 text-center font-bold text-slate-400">${i}</td>
+                    <td class="px-6 py-4 font-semibold text-blue-600">${monthlyPayment.toFixed(2)}</td>
+                    <td class="px-6 py-4 text-red-500">${interest.toFixed(2)}</td>
+                    <td class="px-6 py-4 text-emerald-600 font-medium">${principal.toFixed(2)}</td>
+                    <td class="px-6 py-4 font-bold text-slate-700">${Math.max(0, remaining).toFixed(2)}</td>
+                </tr>`;
+            }
+
+            document.getElementById("resultContainer").classList.remove("hidden");
+            document.getElementById("amortizationTable").innerHTML = tableHtml;
+            document.getElementById("summary").innerHTML = `
+                <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100"><p class="text-xs text-blue-600 uppercase font-bold">ค่างวดต่อเดือน</p><p class="text-xl font-bold text-blue-900">${monthlyPayment.toFixed(2)} ฿</p></div>
+                <div class="bg-slate-100 p-5 rounded-2xl border border-slate-200"><p class="text-xs text-slate-500 uppercase font-bold">รวมที่ต้องชำระ</p><p class="text-xl font-bold text-slate-900">${(monthlyPayment * months).toFixed(2)} ฿</p></div>
+                <div class="bg-red-50 p-5 rounded-2xl border border-red-100"><p class="text-xs text-red-600 uppercase font-bold">ดอกเบี้ยรวม</p><p class="text-xl font-bold text-red-900">${totalInterest.toFixed(2)} ฿</p></div>
+            `;
+        }
+    </script>
+</body>
+</html>
